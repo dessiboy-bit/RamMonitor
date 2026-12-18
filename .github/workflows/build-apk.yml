@@ -9,6 +9,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      # Files bahar (root) mein upload hui hon to unhe sahi folder mein rakho
+      - name: Arrange app files
+        run: |
+          mkdir -p app/src/main/java/com/dangi/rammonitor
+          if [ -f app.build.gradle ]; then mv app.build.gradle app/build.gradle; fi
+          if [ -f AndroidManifest.xml ]; then mv AndroidManifest.xml app/src/main/AndroidManifest.xml; fi
+          if [ -f MainActivity.java ]; then mv MainActivity.java app/src/main/java/com/dangi/rammonitor/MainActivity.java; fi
+          for f in app/build.gradle app/src/main/AndroidManifest.xml app/src/main/java/com/dangi/rammonitor/MainActivity.java; do
+            if [ ! -f "$f" ]; then echo "MISSING: $f"; exit 1; fi
+          done
+          find app -type f
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
